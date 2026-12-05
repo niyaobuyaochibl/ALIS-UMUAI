@@ -84,7 +84,7 @@
   },
   "seed": 42,
   "prepared_data": {
-    "datadir": "/root/temporal_popularity_pilot/data/yelp_day1",
+    "datadir": "data/yelp_day1",
     "users": 98988,
     "items": 56439,
     "train": 2562764,

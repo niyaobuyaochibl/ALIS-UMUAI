@@ -68,9 +68,12 @@ def load(outdir: Path) -> tuple[pd.DataFrame, pd.DataFrame, list[str]]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--indir", type=Path, default=None, help="Directory with audit_sample.csv and judgments_*.jsonl (default: --outdir)")
     ap.add_argument("--outdir", type=Path, default=ROOT / "results" / "revision_r1" / "claim_audit")
     args = ap.parse_args()
-    sample, j, models = load(args.outdir)
+    indir = args.indir or args.outdir
+    args.outdir.mkdir(parents=True, exist_ok=True)
+    sample, j, models = load(indir)
 
     lab = j.pivot(index="key", columns="model", values="label")[models].dropna()
     sens = j.pivot(index="key", columns="model", values="sensitive")[models].loc[lab.index].astype(bool)

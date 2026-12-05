@@ -1,0 +1,23 @@
+\begin{table}[!htbp]
+\centering
+\caption{RQ5: external listwise reranker (LLMRank) under two independent LLM providers, against \textsc{Base} and the zero-API \textsc{Content} reranker, on matched users and candidate sets. Under both providers the LLM reranker does not hurt accuracy and the free \textsc{Content} reranker stays competitive with it; which provider gives the larger gain is domain-dependent.}
+\label{tab:crossprovider}
+\small
+\begin{tabular}{llrrr}
+\toprule
+Dataset & Method & NDCG@20 & Recall@20 & HarmRate $\downarrow$ \\
+\midrule
+\multirow{4}{*}{ML-1M}
+ & Base               & 0.0269 & 0.0680 & -- \\
+ & Content            & 0.0275 & 0.0680 & 0.037 \\
+ & LLMRank (DeepSeek) & 0.0270 & 0.0670 & 0.049 \\
+ & LLMRank (Moonshot) & 0.0303 & 0.0740 & 0.031 \\
+\midrule
+\multirow{4}{*}{Books}
+ & Base               & 0.0043 & 0.0110 & -- \\
+ & Content            & 0.0053 & 0.0100 & 0.004 \\
+ & LLMRank (DeepSeek) & 0.0054 & 0.0130 & 0.002 \\
+ & LLMRank (Moonshot) & 0.0045 & 0.0110 & 0.004 \\
+\bottomrule
+\end{tabular}
+\end{table}

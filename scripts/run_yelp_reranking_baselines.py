@@ -51,9 +51,10 @@ from run_amazon_books_direct_rerank_pilot import markdown_table  # noqa: E402
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--datadir", type=Path, default=ROOT / "data/yelp_day1")
-    parser.add_argument("--zip-path", type=Path, default=Path(__file__).resolve().parents[1].joinpath("data/raw/yelp/yelp-dataset.zip"))
+    parser.add_argument("--zip-path", type=Path, default=ROOT / "data/raw/yelp/yelp_academic_dataset_review.json",
+                        help="Path to raw yelp_academic_dataset_review.json or a zip archive containing it.")
     parser.add_argument("--review-inner", default="yelp_academic_dataset_review.json")
-    parser.add_argument("--business-path", type=Path, default=Path("/tmp/yelp_business.json"))
+    parser.add_argument("--business-path", type=Path, default=ROOT / "data/raw/yelp/yelp_academic_dataset_business.json")
     parser.add_argument(
         "--candidate-run-dir",
         type=Path,
@@ -118,7 +119,14 @@ def reconstruct_old_to_business_streaming(
     found: Dict[int, str] = {}
     business_to_old: Dict[bytes, int] = {}
     lines = 0
-    with zipfile.ZipFile(zip_path) as zf, zf.open(inner_name, "r") as handle:
+    def _open_reviews():
+        if zip_path.suffix.lower() == ".zip":
+            zf = zipfile.ZipFile(zip_path)
+            return zf, zf.open(inner_name, "r")
+        return None, zip_path.open("rb")
+
+    zf, handle = _open_reviews()
+    try:
         for line in handle:
             match = BUSINESS_RE.search(line)
             if match:
@@ -143,6 +151,10 @@ def reconstruct_old_to_business_streaming(
                     f"found={len(found):,}/{len(needed):,}",
                     flush=True,
                 )
+    finally:
+        handle.close()
+        if zf is not None:
+            zf.close()
     missing = needed.difference(found)
     if missing:
         print(f"warning: {len(missing)} needed old ids not found in review scan", flush=True)

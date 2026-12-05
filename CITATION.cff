@@ -1,17 +1,30 @@
 cff-version: 1.2.0
 message: "If you use this software or these artifacts, please cite the article."
-title: "ALIS: code and artifacts"
-version: 1.0.0
-date-released: 2026-11-20
-license: MIT
+title: "ALIS: code and artifacts for \"ALIS: Adaptive Selection of LLM Knowledge Interfaces for User Modeling in Recommender Systems\""
+version: 1.0.1
+date-released: 2026-12-05
+license:
+  - MIT
+  - CC-BY-4.0
 repository-code: "https://github.com/niyaobuyaochibl/ALIS-UMUAI"
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24397741
+    description: "Concept DOI (always resolves to the latest Zenodo release)"
+keywords:
+  - user modeling
+  - personalization
+  - recommender systems
+  - large language models
+  - adaptive interface selection
+  - responsible personalization
 authors:
   - family-names: Zhang
     given-names: Yunan
     affiliation: Hebei University of Architecture
   - family-names: Fan
     given-names: Jingjing
-    affiliation: Hebei University of Architecture
+    affiliation: "Hebei University of Architecture; Hebei Key Laboratory of Smart City Perception and Intelligent Computing, Hebei University of Architecture"
   - family-names: Liu
     given-names: Yanxiao
     affiliation: Hebei University of Architecture
@@ -20,6 +33,7 @@ preferred-citation:
   title: "ALIS: Adaptive Selection of LLM Knowledge Interfaces for User Modeling in Recommender Systems"
   journal: "User Modeling and User-Adapted Interaction"
   year: 2026
+  doi: "10.1007/s11257-026-09465-5"
   authors:
     - family-names: Zhang
       given-names: Yunan

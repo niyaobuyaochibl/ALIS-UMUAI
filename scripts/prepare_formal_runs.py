@@ -23,7 +23,7 @@ from temporal_popularity.reporting import ensure_dirs, markdown_table  # noqa: E
 
 
 DATA_DIRS = {
-    "ml1m": ROOT / "data/ml1m_e200",
+    "ml1m": ROOT / "data/ml1m",
     "yelp_original_reviews": ROOT / "data/yelp_day1",
 }
 

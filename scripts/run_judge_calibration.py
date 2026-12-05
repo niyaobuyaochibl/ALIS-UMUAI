@@ -51,6 +51,7 @@ def judge(sample: pd.DataFrame, model: str, key: str, outdir: Path, workers: int
             try:
                 resp = call(model, key, SYSTEM_DOC, doc_prompt(row.doc, row.claim))
                 rec.update(parse(resp["content"]))
+                rec.pop("reason", None)
                 rec.update(usage=resp["usage"], provider=resp["provider"], model_used=resp["model_used"])
                 rec.pop("error", None)
                 return rec
@@ -91,9 +92,11 @@ def main() -> None:
     args = ap.parse_args()
     args.outdir.mkdir(parents=True, exist_ok=True)
 
-    bench = load_benchmark(args.outdir / "llm_aggrefact_test.parquet")
+    cache_path = Path.home() / ".cache" / "alis" / "llm_aggrefact_test.parquet"
+    bench = load_benchmark(cache_path)
     sample = build_sample(bench, args.per_label, args.seed, args.max_doc_tokens)
-    sample[["key", "dataset", "label", "doc_tokens", "claim"]].to_csv(args.outdir / "calibration_sample.csv", index=False)
+    # Save only IDs and benchmark labels; do not redistribute LLM-AggreFact claim/document text.
+    sample[["key", "dataset", "label", "doc_tokens"]].to_csv(args.outdir / "calibration_sample.csv", index=False)
     print(sample.groupby(["dataset", "label"]).size().unstack().to_string())
     print(f"{len(sample)} claims; mean document ~{sample['doc_tokens'].mean():.0f} tokens; "
           f"excluded documents longer than {args.max_doc_tokens} tokens: "

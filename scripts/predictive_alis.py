@@ -280,17 +280,21 @@ def _yelp_content_per_user(npz_dir: Path, seed: int):
     docs = load_item_docs(ROOT / "data" / "yelp_day1" / "item_text.jsonl", "iid", ["text"])
     item_tokens = {i: tokenize(d) for i, d in docs.items()}
     hist = build_history(ROOT / "data" / "yelp_day1" / "train.csv", 50)
-    val = np.load(npz_dir / "candidates_lightgcn_val.npz")
+    val_path = npz_dir / "candidates_lightgcn_val.npz"
     test = np.load(npz_dir / "candidates_lightgcn_test.npz")
-    grid = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
-    sv = sim_matrix("overlap", val["users"], val["candidates"].astype(np.int64),
-                    hist, item_tokens, None, None)
-    best_lam, best = grid[0], -1.0
-    for lam in grid:
-        rv = rerank(sv, val["scores"], val["candidates"].astype(np.int64), lam)
-        nd, _ = ndcg_recall(rv, val["targets"].astype(np.int64), 20)
-        if nd.mean() > best:
-            best, best_lam = nd.mean(), lam
+    if val_path.exists():
+        val = np.load(val_path)
+        grid = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+        sv = sim_matrix("overlap", val["users"], val["candidates"].astype(np.int64),
+                        hist, item_tokens, None, None)
+        best_lam, best = grid[0], -1.0
+        for lam in grid:
+            rv = rerank(sv, val["scores"], val["candidates"].astype(np.int64), lam)
+            nd, _ = ndcg_recall(rv, val["targets"].astype(np.int64), 20)
+            if nd.mean() > best:
+                best, best_lam = nd.mean(), lam
+    else:
+        best_lam = 0.8  # validation-selected lambda_c from the full run
     st = sim_matrix("overlap", test["users"], test["candidates"].astype(np.int64),
                     hist, item_tokens, None, None)
     rt = rerank(st, test["scores"], test["candidates"].astype(np.int64), best_lam)

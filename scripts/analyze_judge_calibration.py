@@ -37,13 +37,16 @@ def stratified_boot(df: pd.DataFrame, col: str, reps: int, seed: int) -> tuple[f
 
 def main() -> None:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--indir", type=Path, default=None, help="Directory with calibration_sample.csv and judgments_*.jsonl (default: --outdir)")
     ap.add_argument("--outdir", type=Path, default=ROOT / "results" / "revision_r1" / "judge_calibration")
     ap.add_argument("--reps", type=int, default=2000)
     args = ap.parse_args()
+    indir = args.indir or args.outdir
+    args.outdir.mkdir(parents=True, exist_ok=True)
 
-    sample = pd.read_csv(args.outdir / "calibration_sample.csv").set_index("key")
+    sample = pd.read_csv(indir / "calibration_sample.csv").set_index("key")
     labels = {}
-    for p in sorted(args.outdir.glob("judgments_*.jsonl")):
+    for p in sorted(indir.glob("judgments_*.jsonl")):
         rows = [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
         df = pd.DataFrame(rows)
         df = df[df["label"].isin(LABELS)].drop_duplicates("key", keep="last").set_index("key")
